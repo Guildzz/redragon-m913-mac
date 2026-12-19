@@ -12,7 +12,8 @@ App nativo para macOS que configura o mouse **Redragon M913 Impact Elite** (sem 
 - **Tempo restante estimado.** O mouse só informa a bateria de 10 em 10%, então o app mede quanto tempo de uso leva cada queda de 10% e mostra "cerca de X h restantes".
 - **Bateria no widget de Baterias do macOS**, ao lado do Magic Mouse e do teclado.
 - **Avisos**: bateria baixa (20%), começou a carregar e carregou.
-- **Ícone só com o mouse ligado**: desligou o mouse, o ícone some. Abrir o app de novo pelo Finder mostra o ícone mesmo assim.
+- **Carga acompanhada pelo cabo**: com o cabo ligado, a bateria é lida pelo cabo e a porcentagem sobe enquanto carrega.
+- **Ícone só com o mouse ligado**: desligou o mouse, o ícone some em cerca de dois minutos. Abrir o app de novo pelo Finder mostra o ícone mesmo assim.
 - **16 botões** (12 laterais, esquerdo, direito, rodinha e o botão de tiro). Cada um pode virar:
   - atalho de teclado, inclusive com ⌘ ⌥ ⌃ ⇧;
   - mídia (tocar, volume, faixa);
@@ -77,6 +78,7 @@ Native macOS menu bar app for the **Redragon M913 Impact Elite** wireless mouse.
 
 - **Battery level in the menu bar** with a charging indicator and an estimated time remaining.
 - **Battery in the macOS Batteries widget.**
+- **Live charging level** read over the cable while it charges.
 - **Notifications** for low battery and charging.
 - **Remapping of all 16 buttons**: keyboard shortcuts, media, browser, DPI, double click and rapid fire.
 - **Keyboard modifiers + mouse keys**: hold ⌘ ⌥ ⌃ ⇧ on the keyboard and press a side button to send the combination (needs the Accessibility permission).
