@@ -46,12 +46,13 @@ final class Mouse: ObservableObject {
     private var ultimoSinal = Date.distantPast
 
     private let gerente: IOHIDManager
-    // Dois canais: o receptor sem fio e o cabo. Com o cabo ligado, o mouse só atende
-    // leitura e gravação por ele; a bateria vem melhor pelo receptor.
+    // Dois canais: o receptor sem fio e o cabo. Com o cabo ligado, o mouse atende tudo por ele,
+    // inclusive a bateria: o receptor fica com o último valor que recebeu pelo sem fio e não
+    // acompanha a carga.
     private var receptor: IOHIDDevice?
     private var cabo: IOHIDDevice?
     private var canal: IOHIDDevice? { cabo ?? receptor }
-    private var canalBateria: IOHIDDevice? { receptor ?? cabo }
+    private var canalBateria: IOHIDDevice? { cabo ?? receptor }
     private var temCabo: Bool { cabo != nil }
     private let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
     private let bufferCabo = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
@@ -242,13 +243,23 @@ final class Mouse: ObservableObject {
 
     func atualizaBateria() async {
         guard canal != nil, !gravando else { return }
-        if let r = await pede(Monta.bateria, tentativas: 3, bateria: true) {
-            registraBateria(r)
+        let r = await pede(Monta.bateria, tentativas: 3, bateria: true)
+        if let r { registraBateria(r) }
+        if conexao == .cabo {
+            if r != nil { marcaLigado() }
+            return
+        }
+        // O receptor responde a bateria com o último valor guardado mesmo com o mouse desligado.
+        // Ligado de verdade: mexeu há pouco, ou atende uma leitura de memória (essa o receptor
+        // só responde com o mouse do outro lado).
+        if r != nil, Date().timeIntervalSince(ultimoSinal) < 120 {
             marcaLigado()
-        } else if conexao != .cabo {
-            // Três minutos seguidos sem resposta: mouse desligado.
+        } else if r != nil, !lendo, await pede(Monta.le(0x00), tentativas: 2) != nil {
+            marcaLigado()
+        } else {
+            // Duas checagens seguidas sem sinal (cerca de dois minutos): mouse desligado.
             falhas += 1
-            if falhas >= 3 { ligado = false; informaSistema() }
+            if falhas >= 2, ligado { ligado = false; informaSistema() }
         }
     }
 
